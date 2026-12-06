@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free SFX Library: 7,863 CC0 sound effects</title>
+<meta name="description" content="Search and play 7,863 free sound effects. Every file is CC0, public domain or Unlicense. No credit needed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23f2b33d'/%3E%3Cpath d='M4 6v4M6.7 4v8M9.3 5.5v5M12 7v2' stroke='%231a1405' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #101113; --panel: #17181b; --line: #26282d; --text: #e9e9ea; --dim: #8d8f96;
+    --accent: #f2b33d; --accent-ink: #1a1405; --wave: #3a3d44; --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 40px 0 20px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.01em; }
+  .lede { margin: 0; color: var(--dim); max-width: 680px; }
+  .lede b { color: var(--text); font-weight: 600; }
+  .links { margin-top: 12px; font-size: 14px; display: flex; gap: 18px; flex-wrap: wrap; }
+
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+  .row1 { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=search], select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 10px 12px; font: inherit; }
+  input[type=search] { flex: 1 1 280px; min-width: 0; }
+  input[type=search]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  select { flex: 0 1 auto; max-width: 220px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-top: 10px; font-size: 13px; color: var(--dim); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); background: transparent; color: var(--dim);
+    border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chip:hover { color: var(--text); }
+  .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--dim); }
+
+  ul.list { list-style: none; margin: 0; padding: 8px 0 60px; }
+  li.snd { display: grid; grid-template-columns: 40px minmax(0, 1fr) 180px 64px 72px;
+    align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; }
+  li.snd:hover { background: var(--panel); }
+  li.snd.sel { background: var(--panel); box-shadow: inset 2px 0 0 var(--accent); }
+  .play { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+    background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  li.snd.playing .play { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .play svg { width: 13px; height: 13px; }
+  .name { min-width: 0; }
+  .name b { display: block; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name small { display: block; color: var(--dim); font-size: 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  canvas.wave { width: 180px; height: 34px; display: block; }
+  .dur { color: var(--dim); font: 13px ui-monospace, Menlo, monospace; text-align: right; }
+  .acts { display: flex; gap: 4px; justify-content: flex-end; }
+  .ic { width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent;
+    color: var(--dim); display: grid; place-items: center; cursor: pointer; text-decoration: none; }
+  .ic:hover { color: var(--text); background: var(--line); }
+  .ic svg { width: 16px; height: 16px; }
+  .empty { padding: 40px 0; color: var(--dim); text-align: center; }
+  .more { height: 1px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: var(--radius);
+    font-size: 13px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--dim); font-size: 13px; }
+
+  @media (max-width: 720px) {
+    li.snd { grid-template-columns: 40px minmax(0, 1fr) 52px 36px; }
+    canvas.wave, .acts .copy { display: none; }
+    select { flex: 1 1 40%; max-width: none; }
+    .meta .keys { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Free SFX Library</h1>
+  <p class="lede"><b id="total">7,863</b> sound effects from <b id="nsrc">13</b> open sources.
+    Every file is <b>CC0, public domain or Unlicense</b>: use it in videos, games, apps and client work with no credit needed.</p>
+  <div class="links">
+    <a href="https://github.com/Robj1925/free-sfx-library">GitHub repository</a>
+    <a href="https://github.com/Robj1925/free-sfx-library/blob/main/LICENSE-NOTES.md">License notes</a>
+    <a href="https://github.com/Robj1925/free-sfx-library/blob/main/CATALOG.csv">CATALOG.csv</a>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="row1">
+      <input id="q" type="search" placeholder="Search: whoosh, click, coin, explosion, rain…" autocomplete="off" aria-label="Search sounds">
+      <select id="src" aria-label="Source"><option value="">All sources</option></select>
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="rel">Best match</option>
+        <option value="short">Shortest first</option>
+        <option value="long">Longest first</option>
+        <option value="name">Name A to Z</option>
+        <option value="shuffle">Shuffle</option>
+      </select>
+    </div>
+    <div class="meta">
+      <div class="chips" id="durs">
+        <button class="chip on" data-d="">Any length</button>
+        <button class="chip" data-d="0-1">Under 1 s</button>
+        <button class="chip" data-d="1-3">1 to 3 s</button>
+        <button class="chip" data-d="3-10">3 to 10 s</button>
+        <button class="chip" data-d="10-1e9">Over 10 s</button>
+      </div>
+      <div><span id="count"></span><span class="keys"> · <kbd>/</kbd> search <kbd>↑</kbd><kbd>↓</kbd> move <kbd>Space</kbd> play</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <ul class="list" id="list"></ul>
+  <div class="more" id="more"></div>
+</main>
+
+<footer class="wrap">
+  Audio streams from the GitHub repository. The license text of every source is in
+  <a href="https://github.com/Robj1925/free-sfx-library/tree/main/licenses">licenses/</a>.
+  Some OGG files may not play in older Safari versions; download them instead.
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const ICON = {
+  play: '<svg viewBox="0 0 12 12"><path d="M2.5 1.2v9.6L10.6 6z" fill="currentColor"/></svg>',
+  stop: '<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1" fill="currentColor"/></svg>',
+  dl: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M3 13.5h10"/></svg>',
+  link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 013.6 3.6L10.6 8M9 11.5l-1.2 1.2a2.6 2.6 0 01-3.6-3.6L5.4 8"/></svg>'
+};
+const $ = s => document.querySelector(s);
+const state = { data: null, rows: [], shown: 0, sel: -1, dur: '', playing: null };
+const PAGE = 80;
+let audio = new Audio(), ctx = null, raf = 0;
+const peaksCache = new Map();
+
+const fmtDur = s => s < 60 ? s.toFixed(s < 10 ? 2 : 1) + ' s' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1400); };
+const pretty = s => s.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+async function init() {
+  const d = await (await fetch('sounds.json')).json();
+  // Local preview (server at the repo root) plays the local files; the live site streams from GitHub.
+  const local = /^(localhost|127\.)/.test(location.hostname) && location.pathname.includes('/docs/');
+  const base = local ? '../sounds/' : `https://raw.githubusercontent.com/${d.repo}/${d.branch}/sounds/`;
+  d.list = d.items.map(([rel, si, ci, dur, ch], i) => {
+    const src = d.sources[si], file = rel.split('/').pop();
+    const stem = file.replace(/\.[^.]+$/, ''), folder = rel.slice(0, -file.length - 1);
+    const url = base + encodeURI(src + '/' + rel).replace(/#/g, '%23');
+    const hay = (stem + ' ' + folder + ' ' + d.categories[ci] + ' ' + src).toLowerCase().replace(/[-_/]+/g, ' ');
+    return { i, rel, src, cat: d.categories[ci], dur, ch, file, stem, folder, url, hay, ext: file.split('.').pop().toUpperCase() };
+  });
+  state.data = d;
+  $('#total').textContent = d.list.length.toLocaleString();
+  $('#nsrc').textContent = d.sources.length;
+  const counts = {}; d.list.forEach(x => counts[x.src] = (counts[x.src] || 0) + 1);
+  d.sources.forEach(s => $('#src').insertAdjacentHTML('beforeend', `<option value="${s}">${s} (${counts[s].toLocaleString()})</option>`));
+  readHash(); fillCats(); apply();
+}
+
+function fillCats() {
+  const src = $('#src').value, cur = $('#cat').value, counts = {};
+  state.data.list.forEach(x => { if (!src || x.src === src) counts[x.cat] = (counts[x.cat] || 0) + 1; });
+  const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  $('#cat').innerHTML = '<option value="">All categories</option>' +
+    cats.map(c => `<option value="${c}">${pretty(c)} (${counts[c]})</option>`).join('');
+  $('#cat').value = counts[cur] ? cur : '';
+}
+
+function apply() {
+  const terms = $('#q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const src = $('#src').value, cat = $('#cat').value, sort = $('#sort').value;
+  const [lo, hi] = state.dur ? state.dur.split('-').map(Number) : [0, Infinity];
+  let rows = state.data.list.filter(x =>
+    (!src || x.src === src) && (!cat || x.cat === cat) && x.dur >= lo && x.dur < hi &&
+    terms.every(t => x.hay.includes(t)));
+  if (sort === 'rel' && terms.length) {
+    const score = x => terms.reduce((a, t) => a + (x.stem.toLowerCase().includes(t) ? 2 : 0) + (x.cat.includes(t) ? 1 : 0), 0);
+    rows = rows.map(x => [score(x), x]).sort((a, b) => b[0] - a[0] || a[1].dur - b[1].dur).map(p => p[1]);
+  } else if (sort === 'short') rows.sort((a, b) => a.dur - b.dur);
+  else if (sort === 'long') rows.sort((a, b) => b.dur - a.dur);
+  else if (sort === 'name') rows.sort((a, b) => a.stem.localeCompare(b.stem));
+  else if (sort === 'shuffle') for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
+  state.rows = rows; state.shown = 0; state.sel = -1;
+  $('#list').innerHTML = '';
+  $('#count').textContent = `${rows.length.toLocaleString()} sound${rows.length === 1 ? '' : 's'}`;
+  if (!rows.length) $('#list').innerHTML = '<li class="empty">No sounds match. Try a shorter word or All sources.</li>';
+  renderMore(); writeHash();
+}
+
+function renderMore() {
+  const end = Math.min(state.shown + PAGE, state.rows.length), html = [];
+  for (let k = state.shown; k < end; k++) {
+    const x = state.rows[k];
+    html.push(`<li class="snd" data-k="${k}">
+      <button class="play" aria-label="Play ${x.stem}">${ICON.play}</button>
+      <div class="name"><b title="${x.file}">${pretty(x.stem)}</b><small>${x.src} · ${x.folder ? x.folder + ' · ' : ''}${x.ext}${x.ch === 1 ? ' mono' : ''}</small></div>
+      <canvas class="wave" width="360" height="68"></canvas>
+      <div class="dur">${fmtDur(x.dur)}</div>
+      <div class="acts">
+        <button class="ic copy" title="Copy link" aria-label="Copy link">${ICON.link}</button>
+        <a class="ic" href="${x.url}" download="${x.file}" target="_blank" rel="noopener" title="Download" aria-label="Download">${ICON.dl}</a>
+      </div></li>`);
+  }
+  $('#list').insertAdjacentHTML('beforeend', html.join(''));
+  for (let k = state.shown; k < end; k++) {
+    const p = peaksCache.get(state.rows[k].url); if (p) drawWave(li(k), p, 0);
+  }
+  state.shown = end;
+}
+const li = k => document.querySelector(`li.snd[data-k="${k}"]`);
+
+function drawWave(el, peaks, prog) {
+  const c = el && el.querySelector('canvas'); if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, n = peaks.length, bw = W / n;
+  g.clearRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) {
+    const h = Math.max(2, peaks[i] * (H - 4));
+    g.fillStyle = i / n < prog ? '#f2b33d' : '#3a3d44';
+    g.fillRect(i * bw + 1, (H - h) / 2, Math.max(1, bw - 2), h);
+  }
+}
+
+async function peaksFor(x) {
+  if (peaksCache.has(x.url)) return peaksCache.get(x.url);
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await ctx.decodeAudioData(await (await fetch(x.url)).arrayBuffer());
+    const ch = buf.getChannelData(0), n = 60, step = Math.floor(ch.length / n) || 1, out = [];
+    let max = 0;
+    for (let i = 0; i < n; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 4) m = Math.max(m, Math.abs(ch[j])); out.push(m); max = Math.max(max, m); }
+    const peaks = out.map(v => max ? v / max : 0);
+    peaksCache.set(x.url, peaks); return peaks;
+  } catch { return null; }
+}
+
+function stop() {
+  audio.pause(); cancelAnimationFrame(raf);
+  if (state.playing != null) { const el = li(state.playing); if (el) { el.classList.remove('playing'); el.querySelector('.play').innerHTML = ICON.play; const p = peaksCache.get(state.rows[state.playing]?.url); if (p) drawWave(el, p, 0); } }
+  state.playing = null;
+}
+
+function play(k) {
+  if (state.playing === k) { stop(); return; }
+  stop(); select(k);
+  const x = state.rows[k], el = li(k);
+  state.playing = k; el.classList.add('playing'); el.querySelector('.play').innerHTML = ICON.stop;
+  audio = new Audio(x.url);
+  audio.play().catch(() => { toast(x.ext === 'OGG' ? 'This browser cannot play OGG. Use Download.' : 'Could not play this file.'); stop(); });
+  audio.onended = stop;
+  peaksFor(x).then(p => { if (!p) return; const tick = () => { if (state.playing !== k) return; drawWave(li(k), p, audio.duration ? audio.currentTime / audio.duration : 0); raf = requestAnimationFrame(tick); }; tick(); });
+}
+
+function select(k, scroll) {
+  const old = li(state.sel); if (old) old.classList.remove('sel');
+  state.sel = k; const el = li(k); if (!el) return;
+  el.classList.add('sel');
+  if (scroll) el.scrollIntoView({ block: 'nearest' });
+}
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('q')) $('#q').value = h.get('q');
+  if (h.get('src')) $('#src').value = h.get('src');
+  if (h.get('cat')) { fillCats(); $('#cat').value = h.get('cat'); }
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if ($('#q').value.trim()) h.set('q', $('#q').value.trim());
+  if ($('#src').value) h.set('src', $('#src').value);
+  if ($('#cat').value) h.set('cat', $('#cat').value);
+  history.replaceState(null, '', h.toString() ? '#' + h : location.pathname);
+}
+
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(apply, 120); });
+$('#src').addEventListener('change', () => { fillCats(); apply(); });
+$('#cat').addEventListener('change', apply);
+$('#sort').addEventListener('change', apply);
+$('#durs').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  document.querySelectorAll('#durs .chip').forEach(c => c.classList.toggle('on', c === b));
+  state.dur = b.dataset.d; apply();
+});
+$('#list').addEventListener('click', e => {
+  const el = e.target.closest('li.snd'); if (!el) return;
+  const k = +el.dataset.k, x = state.rows[k];
+  if (e.target.closest('a')) return;
+  if (e.target.closest('.copy')) { navigator.clipboard.writeText(x.url).then(() => toast('Link copied')); return; }
+  play(k);
+});
+document.addEventListener('keydown', e => {
+  const typing = e.target === $('#q');
+  if (e.key === '/' && !typing) { e.preventDefault(); $('#q').focus(); $('#q').select(); return; }
+  if (e.key === 'Escape') { stop(); if (typing) $('#q').blur(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!state.rows.length) return; e.preventDefault(); if (typing) $('#q').blur();
+    let k = state.sel + (e.key === 'ArrowDown' ? 1 : -1);
+    k = Math.max(0, Math.min(state.rows.length - 1, k));
+    while (k >= state.shown) renderMore();
+    select(k, true); if (state.playing != null) play(k); return;
+  }
+  if ((e.key === ' ' || e.key === 'Enter') && !typing && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A' && e.target.tagName !== 'SELECT') {
+    if (state.sel >= 0) { e.preventDefault(); play(state.sel); }
+  }
+});
+window.addEventListener('hashchange', () => { $('#q').value = ''; $('#src').value = ''; $('#cat').value = ''; readHash(); fillCats(); apply(); });
+new IntersectionObserver(es => { if (es[0].isIntersecting && state.data && state.shown < state.rows.length) renderMore(); }, { rootMargin: '600px' }).observe($('#more'));
+init();
+</script>
+</body>
+</html>

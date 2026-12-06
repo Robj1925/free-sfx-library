@@ -9,6 +9,8 @@ games, apps, ads and client work, change it, and share it again, without asking 
 - **29 exact duplicates removed** (same SHA256 hash); the catalog notes where each one was found
 - WAV, OGG, MP3, FLAC and M4A files, with the original folder names kept
 
+**Browse and play every sound in your browser: https://robj1925.github.io/free-sfx-library/**
+
 ## Sources
 
 | Source | Upstream | License | Files | Size | Good for | Folder |
@@ -31,6 +33,10 @@ The license text of each source is in `licenses/<source>/`. Credit is optional e
 listed in [LICENSE-NOTES.md](LICENSE-NOTES.md) if you want to thank them.
 
 ## Find a sound
+
+The quickest way is the web page above: search, filter by source, category and length, play, then download.
+The page lives in `docs/`; after CATALOG.csv changes, run `python3 docs/build_index.py` to rebuild its index.
+
 
 [CATALOG.csv](CATALOG.csv) has one row per file:
 
