@@ -32,6 +32,20 @@ games, apps, ads and client work, change it, and share it again, without asking 
 The license text of each source is in `licenses/<source>/`. Credit is optional everywhere, but the authors are
 listed in [LICENSE-NOTES.md](LICENSE-NOTES.md) if you want to thank them.
 
+## Use it from Claude Code
+
+The `free-sfx` skill lets Claude Code search the library and download the sounds it picks, with no clone
+(it fetches only the catalog and the files it needs). Install it:
+
+```bash
+mkdir -p ~/.claude/skills/free-sfx && cd ~/.claude/skills/free-sfx && \
+curl -fsSLO https://raw.githubusercontent.com/Robj1925/free-sfx-library/main/skills/free-sfx/SKILL.md && \
+curl -fsSLO https://raw.githubusercontent.com/Robj1925/free-sfx-library/main/skills/free-sfx/find_sound.py
+```
+
+Then ask Claude Code something like "add a fast whoosh on every cut in this video". The script also runs
+on its own: `python3 find_sound.py search impact --max 2`, then `python3 find_sound.py get 1 --out ./sfx`.
+
 ## Find a sound
 
 The quickest way is the web page above: search, filter by source, category and length, play, then download.
